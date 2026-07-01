@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>3R Planar Robot Control · Aristeidis Katsikeas</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;0,600;1,300;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:#f7f4ef;--bg2:#f0ebe3;--surface:#ffffff;--border:#e2dbd0;--border2:#cec5b8;
+      --ink:#1e1a16;--ink2:#4a4540;--muted:#8c8278;
+      --teal:#2a7c6f;--teal-light:#e8f4f1;--teal-mid:#3d9e8e;
+      --serif:'Fraunces',Georgia,serif;--sans:'Plus Jakarta Sans',sans-serif;--radius:12px;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    html{scroll-behavior:smooth;}
+    body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-weight:400;line-height:1.6;overflow-x:hidden;}
+
+    nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;justify-content:space-between;align-items:center;padding:1.1rem 3.5rem;background:rgba(247,244,239,0.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);}
+    .nav-logo{font-family:var(--serif);font-size:1.05rem;font-weight:400;color:var(--ink);text-decoration:none;}
+    .nav-logo em{font-style:italic;color:var(--teal);}
+    .back-btn{display:flex;align-items:center;gap:.5rem;font-size:.82rem;font-weight:600;color:var(--muted);text-decoration:none;transition:color .2s;}
+    .back-btn:hover{color:var(--teal);}
+    .back-btn::before{content:'←';}
+
+    .project-hero{max-width:900px;margin:0 auto;padding:8rem 3.5rem 3rem;opacity:0;animation:fadeUp .7s ease forwards .1s;}
+    .project-meta{display:flex;align-items:center;gap:.8rem;margin-bottom:1.5rem;flex-wrap:wrap;}
+    .meta-badge{font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:.3rem .85rem;border-radius:100px;background:var(--teal-light);color:var(--teal);}
+    .meta-badge.grey{background:var(--bg2);color:var(--ink2);}
+    .meta-date{font-size:.78rem;color:var(--muted);font-weight:500;}
+    .project-hero h1{font-family:var(--serif);font-size:clamp(2rem,4.5vw,3.6rem);font-weight:300;line-height:1.1;letter-spacing:-.02em;margin-bottom:1.2rem;}
+    .project-hero h1 em{font-style:italic;color:var(--teal);}
+    .project-hero .lead{font-size:1.02rem;color:var(--ink2);line-height:1.8;max-width:700px;}
+
+    .stats-row{display:flex;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-top:2.5rem;}
+    .stat-cell{flex:1;background:var(--surface);padding:1.1rem 1rem;text-align:center;transition:background .2s;}
+    .stat-cell:hover{background:var(--teal-light);}
+    .stat-num{font-family:var(--serif);font-size:1.5rem;font-weight:300;font-style:italic;color:var(--teal);line-height:1;margin-bottom:.3rem;}
+    .stat-lbl{font-size:.65rem;font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;}
+
+    .tabs-wrapper{max-width:900px;margin:0 auto;padding:0 3.5rem;position:sticky;top:63px;z-index:50;background:var(--bg);border-bottom:1px solid var(--border);}
+    .tabs{display:flex;gap:0;}
+    .tab-btn{padding:1rem 1.3rem;font-family:var(--sans);font-size:.83rem;font-weight:600;color:var(--muted);background:none;border:none;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;}
+    .tab-btn:hover{color:var(--ink2);}
+    .tab-btn.active{color:var(--teal);border-bottom-color:var(--teal);}
+
+    .content{max-width:900px;margin:0 auto;padding:0 3.5rem 6rem;}
+    .tab-panel{display:none;padding-top:3rem;}
+    .tab-panel.active{display:block;}
+
+    .block{margin-bottom:3rem;opacity:1;transform:translateY(0);transition:opacity .55s ease,transform .55s ease;}
+    .block.visible{opacity:1;transform:translateY(0);}
+
+    .block-label{display:flex;align-items:center;gap:.8rem;margin-bottom:1.2rem;}
+    .block-icon{width:34px;height:34px;background:var(--teal-light);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0;}
+    .block-title{font-family:var(--serif);font-size:1.35rem;font-weight:400;color:var(--ink);}
+
+    .block-body p{font-size:.93rem;color:var(--ink2);line-height:1.85;margin-bottom:.9rem;}
+    .block-body p strong{color:var(--ink);font-weight:600;}
+    .block-body ul{list-style:none;display:flex;flex-direction:column;gap:.45rem;margin-bottom:1rem;}
+    .block-body ul li{font-size:.91rem;color:var(--ink2);padding-left:1.3rem;position:relative;line-height:1.65;}
+    .block-body ul li::before{content:'—';position:absolute;left:0;color:var(--teal);font-weight:600;}
+
+    .img-pair{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.2rem;}
+    .img-pair img,.img-single img{width:100%;border-radius:var(--radius);border:1px solid var(--border);display:block;}
+    .img-single{margin-bottom:1.2rem;}
+    .img-caption{font-size:.74rem;color:var(--muted);text-align:center;margin-top:.4rem;font-style:italic;}
+
+    .spec-table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.86rem;}
+    .spec-table th{background:var(--bg2);color:var(--ink);font-weight:600;padding:.7rem 1rem;text-align:left;border:1px solid var(--border);}
+    .spec-table td{padding:.65rem 1rem;border:1px solid var(--border);color:var(--ink2);background:var(--surface);}
+    .spec-table tr:hover td{background:var(--teal-light);}
+
+    .tags{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.8rem;}
+    .tag{font-size:.68rem;font-weight:500;padding:.2rem .65rem;background:var(--bg2);color:var(--ink2);border-radius:100px;border:1px solid var(--border);}
+
+    .code-note{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:.9rem 1.1rem;font-family:monospace;font-size:.82rem;color:var(--ink2);margin:.8rem 0 1rem;overflow-x:auto;}
+
+    hr{border:none;border-top:1px solid var(--border);margin:2.5rem 0;}
+
+    .project-footer-nav{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-top:1rem;}
+    .footer-nav-btn{display:flex;align-items:center;gap:.6rem;padding:.8rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-radius:100px;text-decoration:none;font-size:.83rem;font-weight:600;color:var(--ink2);transition:all .2s;}
+    .footer-nav-btn:hover{border-color:var(--teal);color:var(--teal);}
+
+    @keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+
+    @media(max-width:760px){
+      nav{padding:1rem 1.5rem;}
+      .project-hero,.content,.tabs-wrapper{padding-left:1.5rem;padding-right:1.5rem;}
+      .stats-row{flex-wrap:wrap;}
+      .stat-cell{flex:1 1 40%;}
+      .img-pair{grid-template-columns:1fr;}
+      .tabs{overflow-x:auto;}
+      .tab-btn{white-space:nowrap;}
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">Aristeidis <em>Katsikeas</em></a>
+  <a href="index.html#projects" class="back-btn">Back to Projects</a>
+</nav>
+
+<div class="project-hero">
+  <div class="project-meta">
+    <span class="meta-badge">Robotics</span>
+    <span class="meta-badge grey">Dynamixel</span>
+    <span class="meta-badge grey">Control Systems</span>
+    <span class="meta-date">Introduction to Robotics — Course Project</span>
+  </div>
+  <h1>3R Planar Robot <em>Control</em></h1>
+  <p class="lead">Modelling, geometric control, and motor-level command of a 3-link planar robotic arm built from Dynamixel AX-12 servos. The project moves from pure kinematics in MATLAB to closed-loop control of the physical robot, ending with the arm tracing straight-line paths in operational space.</p>
+  <div class="stats-row">
+    <div class="stat-cell"><div class="stat-num">3R</div><div class="stat-lbl">Revolute Joints</div></div>
+    <div class="stat-cell"><div class="stat-num">26.8cm</div><div class="stat-lbl">Max Reach</div></div>
+    <div class="stat-cell"><div class="stat-num">2</div><div class="stat-lbl">IK Elbow Solutions</div></div>
+    <div class="stat-cell"><div class="stat-num">1023</div><div class="stat-lbl">Steps / 300°</div></div>
+  </div>
+</div>
+
+<div class="tabs-wrapper">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('model',this)">📐 Modelling &amp; Kinematics</button>
+    <button class="tab-btn" onclick="switchTab('actuator',this)">⚙️ Actuator Control</button>
+    <button class="tab-btn" onclick="switchTab('traj',this)">🎯 Trajectory &amp; Real Robot</button>
+  </div>
+</div>
+
+<div class="content">
+
+  <!-- MODEL -->
+  <div class="tab-panel active" id="tab-model">
+
+    <div class="block">
+      <div class="block-label"><div class="block-icon">📐</div><div class="block-title">Direct &amp; Inverse Geometric Models</div></div>
+      <div class="block-body">
+        <p>The core of the project is the standard forward/inverse kinematics pair for a planar chain. The <strong>direct geometric model</strong> is nothing more than chaining a rotation and a translation for each link: for joint angle <em>q</em> and link length <em>l</em>, a 4×4 homogeneous matrix encodes "rotate by q, then slide forward by l." Multiplying the three link matrices together (<code>H = H1·H2·H3</code>) gives the end-effector's position and orientation directly from the joint angles — the whole function is a two-line loop that works for any number of links.</p>
+        <p>The <strong>inverse model</strong> is the harder direction: given a target (x, y, θ), find the joint angles that reach it. Because a 3-link planar arm has more freedom than a 2D target needs, there isn't one answer — the geometry always admits <strong>two "elbow" solutions</strong> (elbow-up / elbow-down), and they only merge into one at the edge of the workspace. When the target lies outside the reachable circle of radius l1+l2+l3, the solver clamps to the nearest feasible configuration rather than failing outright.</p>
+      </div>
+      <div class="tags">
+        <span class="tag">Homogeneous Transforms</span><span class="tag">Forward Kinematics</span><span class="tag">Inverse Kinematics</span><span class="tag">MATLAB</span>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-label"><div class="block-icon">🗺️</div><div class="block-title">Kinematic Diagram</div></div>
+      <div class="block-body">
+        <p>Link lengths were measured directly off the physical robot (9.4 / 9.4 / 8.0 cm), and end-effector orientation is simply the sum of the three joint angles (α = q1+q2+q3), since all joints rotate about parallel axes.</p>
+      </div>
+      <div class="img-single">
+        <img src="3r-kinematic-diagram.png" alt="3R robot kinematic diagram"/>
+        <div class="img-caption">Kinematic diagram of the 3R planar chain, showing joint angles θ1–θ3 and end-effector orientation α</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ACTUATOR -->
+  <div class="tab-panel" id="tab-actuator">
+
+    <div class="block">
+      <div class="block-label"><div class="block-icon">🔢</div><div class="block-title">Steps ↔ Angle Conversion</div></div>
+      <div class="block-body">
+        <p>The AX-12 servos in joint mode only understand an integer "step" between 0 and 1023, spread linearly across 300° of travel, with step 512 as the mechanical centre. So every command in and out of the robot passes through a simple linear map: <code>q = 300π/(1023·180) × (step − 512)</code> and its inverse. The trick isn't the maths — it's applying it consistently everywhere so that "angle 0" always means the same physical pose.</p>
+        <p>Speed readings from the servo are similarly packed: the raw value is 11 bits, where the low 10 bits are magnitude (1 unit = 0.111 rpm) and bit 10 is a direction flag. Decoding just means stripping that bit with a modulo before scaling.</p>
+      </div>
+      <div class="code-note">q = 300·π·(step − 512) / (1023·180)&nbsp;&nbsp;→&nbsp;&nbsp;step = round(q·1023·180/(300π) + 512)</div>
+    </div>
+
+    <div class="block">
+      <div class="block-label"><div class="block-icon">🛡️</div><div class="block-title">Self-Collision Guarding</div></div>
+      <div class="block-body">
+        <p>Left unchecked, the base joint can swing far enough to drive the arm into itself. Rather than trusting every caller to stay in range, a single <code>limit()</code> function clamps commanded steps to a safe window before they ever reach the servo — a hard-coded [120, 910] for the base joint, and caller-supplied bounds for the others. It's a small function, but it's the one piece of defensive code that made unattended trajectory execution safe to run.</p>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-label"><div class="block-icon">📈</div><div class="block-title">Speed Characterisation</div></div>
+      <div class="block-body">
+        <p>Measured speed was compared against the commanded setpoint over a full motion. It tracks the setpoint closely in steady state, with a short acceleration ramp at the start and deceleration at the end — the small ripple around the setpoint comes from encoder quantisation and the servo's own internal PID loop, not from anything in the control code.</p>
+      </div>
+      <div class="img-single">
+        <img src="3r-speed-vs-time.png" alt="Measured actuator speed vs time"/>
+        <div class="img-caption">Measured actuator speed vs time, compared against the 100 × 0.111 rpm setpoint</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- TRAJECTORY -->
+  <div class="tab-panel" id="tab-traj">
+
+    <div class="block">
+      <div class="block-label"><div class="block-icon">🔀</div><div class="block-title">Joint-Space vs Operational-Space Interpolation</div></div>
+      <div class="block-body">
+        <p>There are two honest ways to move from one pose to another. <strong>Joint-space interpolation</strong> solves the inverse model once, then linearly ramps each joint angle from start to target — cheap and always singularity-free, but the end-effector's path through (x, y) is whatever curve falls out of the geometry, with no control over it.</p>
+        <p><strong>Operational-space interpolation</strong> instead ramps the target pose (x, y, θ) in a straight line and re-solves the inverse model at every step. This gives a genuinely straight Cartesian path, at the cost of solving the IK repeatedly and needing a consistent rule for picking which of the two elbow solutions to use.</p>
+        <p>Both approaches share the same selection logic: at each step, compute both IK solutions and keep whichever is closer (in joint space) to the previous configuration. Without this, the arm can visibly "flip" elbow configuration mid-motion whenever the two solutions swap which one is nearer the current pose.</p>
+      </div>
+      <div class="img-single">
+        <img src="3r-interpolation-comparison.png" alt="Joint-space vs operational-space interpolation comparison"/>
+        <div class="img-caption">Same start and target pose, reached via joint-space interpolation (left, curved path) vs operational-space interpolation (right, straight path)</div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-label"><div class="block-icon">🦾</div><div class="block-title">Closing the Loop on the Real Robot</div></div>
+      <div class="block-body">
+        <p>The same interpolation loop that animates the MATLAB model also drives the physical arm: each interpolated joint configuration is converted to steps, clamped through the collision guard, and streamed to the three servos, while the simulated model is redrawn live in the same figure as a visual reference. Verifying the forward model against the real robot at several configurations confirmed sub-0.5cm agreement — the remaining error traces back to gear backlash and step quantisation rather than the model itself.</p>
+        <p>The interpolation step count N is a direct trade-off: too few steps and the Cartesian path visibly deviates between waypoints; too many and the real robot's servo controllers lag behind the stream of commands.</p>
+      </div>
+      <div class="tags">
+        <span class="tag">Straight-Line Motion</span><span class="tag">Live Animation</span><span class="tag">Closed-Loop Control</span>
+      </div>
+    </div>
+
+  </div>
+
+  <hr/>
+
+  <div class="project-footer-nav">
+    <a href="index.html#projects" class="footer-nav-btn">← All Projects</a>
+    <a href="index.html#contact" class="footer-nav-btn">Get in Touch →</a>
+  </div>
+
+</div>
+
+<script>
+  function switchTab(id, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    btn.classList.add('active');
+    triggerReveal();
+  }
+
+  function triggerReveal() {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e, i) => {
+        if (e.isIntersecting) setTimeout(() => e.target.classList.add('visible'), i * 80);
+      });
+    }, { threshold: 0.05 });
+    document.querySelectorAll('.block:not(.visible)').forEach(el => io.observe(el));
+  }
+  triggerReveal();
+</script>
+
+</body>
+</html>
