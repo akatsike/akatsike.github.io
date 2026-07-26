@@ -66,6 +66,25 @@
 
     .note-box{background:var(--teal-light);border:1px solid var(--border);border-radius:var(--radius);padding:.9rem 1.1rem;font-size:.85rem;color:var(--ink2);margin-bottom:1rem;}
 
+    .media-single{margin-bottom:1.2rem;border-radius:var(--radius);overflow:hidden;border:1px solid var(--border);background:#000;}
+    .media-single video{width:100%;display:block;}
+    .media-caption{font-size:.74rem;color:var(--muted);text-align:center;margin-top:.5rem;font-style:italic;}
+    .media-pair{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:.5rem;}
+    .media-pair .media-single{margin-bottom:0;}
+
+    .stat-mini-row{display:flex;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin:1.2rem 0 1.6rem;}
+    .stat-mini{flex:1;background:var(--surface);padding:.9rem .8rem;text-align:center;}
+    .stat-mini-num{font-family:var(--serif);font-size:1.3rem;font-weight:300;font-style:italic;color:var(--teal);line-height:1;}
+    .stat-mini-lbl{font-size:.62rem;font-weight:600;color:var(--muted);letter-spacing:.05em;text-transform:uppercase;margin-top:.25rem;}
+
+    .full-run{max-width:900px;margin:2rem auto 0;padding:0 3.5rem;}
+    .full-run-frame{border-radius:var(--radius);overflow:hidden;border:1px solid var(--border);background:#000;}
+    .full-run-frame video{width:100%;display:block;max-height:520px;}
+    .full-run-label{display:flex;align-items:center;gap:.6rem;margin-bottom:.7rem;}
+    .full-run-label .block-icon{width:34px;height:34px;background:var(--teal-light);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0;}
+    .full-run-label .block-title{font-family:var(--serif);font-size:1.35rem;font-weight:400;color:var(--ink);}
+    .full-run-caption{font-size:.82rem;color:var(--ink2);line-height:1.7;margin-top:.7rem;}
+
     hr{border:none;border-top:1px solid var(--border);margin:2.5rem 0;}
 
     .project-footer-nav{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-top:1rem;}
@@ -76,11 +95,12 @@
 
     @media(max-width:760px){
       nav{padding:1rem 1.5rem;}
-      .project-hero,.content,.tabs-wrapper{padding-left:1.5rem;padding-right:1.5rem;}
+      .project-hero,.content,.tabs-wrapper,.full-run{padding-left:1.5rem;padding-right:1.5rem;}
       .stats-row{flex-wrap:wrap;}
       .stat-cell{flex:1 1 40%;}
       .tabs{overflow-x:auto;}
       .tab-btn{white-space:nowrap;}
+      .media-pair{grid-template-columns:1fr;}
     }
   </style>
 </head>
@@ -104,7 +124,16 @@
     <div class="stat-cell"><div class="stat-num">3</div><div class="stat-lbl">Sensor Inputs</div></div>
     <div class="stat-cell"><div class="stat-num">ROS2</div><div class="stat-lbl">Node Graph</div></div>
     <div class="stat-cell"><div class="stat-num">Reactive</div><div class="stat-lbl">Control Style</div></div>
+    <div class="stat-cell"><div class="stat-num">4</div><div class="stat-lbl">Live Demo Clips</div></div>
   </div>
+</div>
+
+<div class="full-run">
+  <div class="full-run-label"><div class="block-icon">🎬</div><div class="block-title">Full Run</div></div>
+  <div class="full-run-frame">
+    <video controls preload="metadata"><source src="WholeRun.mp4" type="video/mp4"></video>
+  </div>
+  <p class="full-run-caption">Unedited run through all four challenges back to back — line following into the roundabout, obstacle avoidance, corridor navigation, and the handoff to teleoperation. The sections below break down the logic behind each phase individually.</p>
 </div>
 
 <div class="tabs-wrapper">
@@ -112,6 +141,7 @@
     <button class="tab-btn active" onclick="switchTab('arch',this)">🗺️ System Architecture</button>
     <button class="tab-btn" onclick="switchTab('nav',this)">🧭 Navigation Logic</button>
     <button class="tab-btn" onclick="switchTab('perception',this)">👁️ Perception</button>
+    <button class="tab-btn" onclick="switchTab('teleop',this)">🖐️ Teleoperation</button>
   </div>
 </div>
 
@@ -135,7 +165,13 @@
     <div class="block">
       <div class="block-label"><div class="block-icon">⚖️</div><div class="block-title">Command Arbitration</div></div>
       <div class="block-body">
-        <p>The most complex part of the system isn't any single sensor pipeline — it's deciding whose input wins when they disagree. The working rule is a priority stack: an imminent obstacle overrides the line-following steering command, which in turn overrides any default "keep moving" behaviour. This is deliberately simple (a priority list rather than a weighted blend) because a reactive robot needs predictable behaviour more than it needs an optimal one — a blended command can average a "stop" and a "go" into something dangerous.</p>
+        <p>The most complex part of the system isn't any single sensor pipeline — it's deciding whose input wins when they disagree. When the road is clear, steering is driven 100% by the camera. Once the lidar flags an obstacle inside the critical distance, control shifts to a blend of the two — weighted roughly 70% lidar / 30% camera — so the robot swerves around the obstacle without fully losing track of the line underneath it.</p>
+        <p>A <code>control_node</code> running a PD (proportional-derivative) controller smooths this handoff out, damping the oscillation that a pure proportional response would otherwise introduce every time the priority shifts.</p>
+      </div>
+      <div class="stat-mini-row">
+        <div class="stat-mini"><div class="stat-mini-num">70%</div><div class="stat-mini-lbl">Lidar Weight</div></div>
+        <div class="stat-mini"><div class="stat-mini-num">30%</div><div class="stat-mini-lbl">Camera Weight</div></div>
+        <div class="stat-mini"><div class="stat-mini-num">PD</div><div class="stat-mini-lbl">Controller</div></div>
       </div>
     </div>
 
@@ -147,7 +183,15 @@
     <div class="block">
       <div class="block-label"><div class="block-icon">🛣️</div><div class="block-title">Line-Following Control</div></div>
       <div class="block-body">
-        <p>The camera feed is reduced to a single number each frame: how far off-centre the detected line is in the image. That offset drives a proportional (P) steering correction — no full PID loop was needed, since the line rarely disappears for long enough for integral drift or derivative noise to matter at TurtleBot3 speeds. Losing the line briefly is handled by holding the last known steering command rather than stopping, since a short gap (a crossing, a shadow) is far more common than an actual dead end.</p>
+        <p>The camera feed is reduced to a single number each frame: how far off-centre the detected line is in the image, found via HSV colour filtering and an image-moment centroid calculation. That offset drives a proportional (P) steering correction — no full PID loop was needed, since the line rarely disappears for long enough for integral drift or derivative noise to matter at TurtleBot3 speeds. Losing the line briefly is handled by holding the last known steering command rather than stopping, since a short gap (a crossing, a shadow) is far more common than an actual dead end.</p>
+        <p>Two crops of the same frame run in parallel: a <strong>steering crop</strong> looking straight down for immediate line tracking, and a <strong>lookahead crop</strong> watching further ahead for the gap between the two lane lines. When that gap narrows below ~300px and the lines' relative positions flip, the state machine flags a roundabout and locks onto whichever line matches the requested direction.</p>
+      </div>
+      <div class="media-single">
+        <video autoplay loop muted playsinline><source src="Roundabout.mp4" type="video/mp4"></video>
+      </div>
+      <div class="media-caption">Live tracking/lookahead views as the robot detects and commits to a roundabout entry</div>
+      <div class="tags">
+        <span class="tag">HSV Thresholding</span><span class="tag">Image Moments</span><span class="tag">Dual-ROI Tracking</span>
       </div>
     </div>
 
@@ -158,6 +202,21 @@
       </div>
       <div class="tags">
         <span class="tag">Proportional Control</span><span class="tag">Reactive Avoidance</span>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-label"><div class="block-icon">🚧</div><div class="block-title">Corridor Navigation</div></div>
+      <div class="block-body">
+        <p>Once inside the corridor, the camera is ignored entirely — this section relies exclusively on lidar. The 360° scan is split into two hemispheres, left (0°–90°) and right (270°–360°), and the closest reading in each, <code>min_l</code> and <code>min_r</code>, is compared. The difference between them (<code>error = min_l − min_r</code>) is the steering signal: positive means the left wall is closer, so the robot nudges right, and vice versa.</p>
+        <p>A mild correction gain keeps the response gentle rather than twitchy, letting the robot glide down the centre of the corridor instead of ping-ponging between the walls.</p>
+      </div>
+      <div class="media-single">
+        <video autoplay loop muted playsinline><source src="Corridor.mp4" type="video/mp4"></video>
+      </div>
+      <div class="media-caption">Wall-centering through the corridor using lidar alone — camera input is ignored for this phase</div>
+      <div class="tags">
+        <span class="tag">Lidar-Only</span><span class="tag">Wall Centering</span><span class="tag">Differential Error</span>
       </div>
     </div>
 
@@ -173,6 +232,41 @@
       </div>
       <div class="tags">
         <span class="tag">OpenCV</span><span class="tag">Colour Thresholding</span><span class="tag">Centroid Tracking</span>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-label"><div class="block-icon">🔵</div><div class="block-title">Mission Phase Detection</div></div>
+      <div class="block-body">
+        <p>The robot has no external map or timer telling it which challenge it's currently in — it figures that out itself by watching the floor. Blue lines painted across the track mark the boundary of each challenge; the moment the camera detects one, a <code>/mission_phase</code> topic increments (0: line following, 1: obstacles, 2: corridor, ...) and every downstream node reacts to the new phase automatically.</p>
+        <p>To stop a stray reflection or shadow from being misread as a boundary crossing, phase changes carry a short cooldown (around 20 seconds during the obstacle phase) before another transition can fire — cheap insurance against false positives without adding real complexity.</p>
+      </div>
+      <div class="media-single">
+        <video autoplay loop muted playsinline><source src="Blueline.mp4" type="video/mp4"></video>
+      </div>
+      <div class="media-caption">The camera picking up the blue boundary line and advancing the mission-phase state machine</div>
+      <div class="tags">
+        <span class="tag">State Machine</span><span class="tag">Autonomous Phase Transition</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- TELEOP -->
+  <div class="tab-panel" id="tab-teleop">
+
+    <div class="block">
+      <div class="block-label"><div class="block-icon">🖐️</div><div class="block-title">Human Motion Control</div></div>
+      <div class="block-body">
+        <p>For the final challenge — pushing a ball into a goal — the robot switches from autonomous to teleoperated: a pilot drives it using body gestures captured by a webcam, tracked in real time with MediaPipe hand landmarks. The camera frame is split into dynamic zones (forward, left, right, backward, stop) that map directly onto Twist commands sent over <code>/cmd_vel</code>.</p>
+        <p>Safety takes priority over responsiveness: if the hand ever leaves the frame — pilot looks away, hand drops out of view — the system defaults immediately to a stop command rather than holding the last gesture, since an uncommanded robot rolling forward is a worse failure mode than an unnecessary stop.</p>
+      </div>
+      <div class="media-single">
+        <video autoplay loop muted playsinline><source src="Hand.mp4" type="video/mp4"></video>
+      </div>
+      <div class="media-caption">MediaPipe hand-landmark tracking mapped to a five-zone driving HUD, mirrored live to the robot's velocity topic</div>
+      <div class="tags">
+        <span class="tag">MediaPipe</span><span class="tag">Gesture Control</span><span class="tag">Fail-Safe Stop</span>
       </div>
     </div>
 

@@ -129,7 +129,6 @@
 
 <div class="content">
 
-  <!-- MODEL -->
   <div class="tab-panel active" id="tab-model">
 
     <div class="block">
@@ -149,14 +148,13 @@
         <p>Link lengths were measured directly off the physical robot (9.4 / 9.4 / 8.0 cm), and end-effector orientation is simply the sum of the three joint angles (α = q1+q2+q3), since all joints rotate about parallel axes.</p>
       </div>
       <div class="img-single">
-        <img src="3r-kinematic-diagram.png" alt="3R robot kinematic diagram"/>
+        <img src="Diagram.png" alt="3R robot kinematic diagram"/>
         <div class="img-caption">Kinematic diagram of the 3R planar chain, showing joint angles θ1–θ3 and end-effector orientation α</div>
       </div>
     </div>
 
   </div>
 
-  <!-- ACTUATOR -->
   <div class="tab-panel" id="tab-actuator">
 
     <div class="block">
@@ -181,14 +179,13 @@
         <p>Measured speed was compared against the commanded setpoint over a full motion. It tracks the setpoint closely in steady state, with a short acceleration ramp at the start and deceleration at the end — the small ripple around the setpoint comes from encoder quantisation and the servo's own internal PID loop, not from anything in the control code.</p>
       </div>
       <div class="img-single">
-        <img src="3r-speed-vs-time.png" alt="Measured actuator speed vs time"/>
+        <img src="2.2.14.png" alt="Measured actuator speed vs time"/>
         <div class="img-caption">Measured actuator speed vs time, compared against the 100 × 0.111 rpm setpoint</div>
       </div>
     </div>
 
   </div>
 
-  <!-- TRAJECTORY -->
   <div class="tab-panel" id="tab-traj">
 
     <div class="block">
@@ -199,7 +196,7 @@
         <p>Both approaches share the same selection logic: at each step, compute both IK solutions and keep whichever is closer (in joint space) to the previous configuration. Without this, the arm can visibly "flip" elbow configuration mid-motion whenever the two solutions swap which one is nearer the current pose.</p>
       </div>
       <div class="img-single">
-        <img src="3r-interpolation-comparison.png" alt="Joint-space vs operational-space interpolation comparison"/>
+        <img src="3.2.png" alt="Joint-space vs operational-space interpolation comparison"/>
         <div class="img-caption">Same start and target pose, reached via joint-space interpolation (left, curved path) vs operational-space interpolation (right, straight path)</div>
       </div>
     </div>
