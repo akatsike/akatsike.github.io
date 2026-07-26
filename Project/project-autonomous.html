@@ -107,8 +107,8 @@
 <body>
 
 <nav>
-  <a href="index.html" class="nav-logo">Aristeidis <em>Katsikeas</em></a>
-  <a href="index.html#projects" class="back-btn">Back to Projects</a>
+  <a href="../index.html" class="nav-logo">Aristeidis <em>Katsikeas</em></a>
+  <a href="../index.html" class="back-btn">Back to Projects</a>
 </nav>
 
 <div class="project-hero">
@@ -131,7 +131,7 @@
 <div class="full-run">
   <div class="full-run-label"><div class="block-icon">🎬</div><div class="block-title">Full Run</div></div>
   <div class="full-run-frame">
-    <video controls preload="metadata"><source src="WholeRun.mp4" type="video/mp4"></video>
+    <video controls preload="metadata"><source src="../Media/WholeRun.mp4" type="video/mp4"></video>
   </div>
   <p class="full-run-caption">Unedited run through all four challenges back to back — line following into the roundabout, obstacle avoidance, corridor navigation, and the handoff to teleoperation. The sections below break down the logic behind each phase individually.</p>
 </div>
@@ -187,7 +187,7 @@
         <p>Two crops of the same frame run in parallel: a <strong>steering crop</strong> looking straight down for immediate line tracking, and a <strong>lookahead crop</strong> watching further ahead for the gap between the two lane lines. When that gap narrows below ~300px and the lines' relative positions flip, the state machine flags a roundabout and locks onto whichever line matches the requested direction.</p>
       </div>
       <div class="media-single">
-        <video autoplay loop muted playsinline><source src="Roundabout.mp4" type="video/mp4"></video>
+        <video autoplay loop muted playsinline><source src="../Media/Roundabout.mp4" type="video/mp4"></video>
       </div>
       <div class="media-caption">Live tracking/lookahead views as the robot detects and commits to a roundabout entry</div>
       <div class="tags">
@@ -212,7 +212,7 @@
         <p>A mild correction gain keeps the response gentle rather than twitchy, letting the robot glide down the centre of the corridor instead of ping-ponging between the walls.</p>
       </div>
       <div class="media-single">
-        <video autoplay loop muted playsinline><source src="Corridor.mp4" type="video/mp4"></video>
+        <video autoplay loop muted playsinline><source src="../Media/Corridor.mp4" type="video/mp4"></video>
       </div>
       <div class="media-caption">Wall-centering through the corridor using lidar alone — camera input is ignored for this phase</div>
       <div class="tags">
@@ -242,7 +242,7 @@
         <p>To stop a stray reflection or shadow from being misread as a boundary crossing, phase changes carry a short cooldown (around 20 seconds during the obstacle phase) before another transition can fire — cheap insurance against false positives without adding real complexity.</p>
       </div>
       <div class="media-single">
-        <video autoplay loop muted playsinline><source src="Blueline.mp4" type="video/mp4"></video>
+        <video autoplay loop muted playsinline><source src="../Media/Blueline.mp4" type="video/mp4"></video>
       </div>
       <div class="media-caption">The camera picking up the blue boundary line and advancing the mission-phase state machine</div>
       <div class="tags">
@@ -262,7 +262,7 @@
         <p>Safety takes priority over responsiveness: if the hand ever leaves the frame — pilot looks away, hand drops out of view — the system defaults immediately to a stop command rather than holding the last gesture, since an uncommanded robot rolling forward is a worse failure mode than an unnecessary stop.</p>
       </div>
       <div class="media-single">
-        <video autoplay loop muted playsinline><source src="Hand.mp4" type="video/mp4"></video>
+        <video autoplay loop muted playsinline><source src="../Media/Hand.mp4" type="video/mp4"></video>
       </div>
       <div class="media-caption">MediaPipe hand-landmark tracking mapped to a five-zone driving HUD, mirrored live to the robot's velocity topic</div>
       <div class="tags">
@@ -275,8 +275,8 @@
   <hr/>
 
   <div class="project-footer-nav">
-    <a href="index.html#projects" class="footer-nav-btn">← All Projects</a>
-    <a href="index.html#contact" class="footer-nav-btn">Get in Touch →</a>
+    <a href="../index.html#projects" class="footer-nav-btn">← All Projects</a>
+    <a href="../index.html#contact" class="footer-nav-btn">Get in Touch →</a>
   </div>
 
 </div>
