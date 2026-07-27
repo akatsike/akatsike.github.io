@@ -86,14 +86,15 @@
 
     @media(max-width:760px){
       nav{padding:1rem 1.5rem;}
-      .project-hero,.content,.tabs-wrapper{padding-left:1.5rem;padding-right:1.5rem;}
+      .project-hero,.content{padding-left:1.5rem;padding-right:1.5rem;}
+      .tabs-wrapper{padding-left:1.5rem;padding-right:0;}
       .stats-row{flex-wrap:wrap;}
       .stat-cell{flex:1 1 40%;}
       .img-pair{grid-template-columns:1fr;}
-      .tabs{overflow-x:auto;}
+      .tabs{overflow-x:auto;-webkit-overflow-scrolling:touch;}
       .tab-btn{white-space:nowrap;}
-      .tabs-wrapper::after{content:'';position:absolute;top:0;right:0;bottom:1px;width:36px;background:linear-gradient(to right,rgba(247,244,239,0),var(--bg) 65%);pointer-events:none;}
-      .tabs-wrapper::before{content:'\203A';position:absolute;top:.75rem;right:.3rem;font-size:1.3rem;font-weight:700;color:var(--teal);pointer-events:none;}
+      .scroll-hint{position:absolute;top:50%;right:.6rem;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.05rem;font-weight:700;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.18);opacity:0;transition:opacity .2s;animation:tabNudge 1.5s ease-in-out infinite;}
+      @keyframes tabNudge{0%,100%{transform:translateX(0);}50%{transform:translateX(4px);}}
     }
   </style>
 </head>
@@ -127,6 +128,7 @@
     <button class="tab-btn" onclick="switchTab('actuator',this)">⚙️ Actuator Control</button>
     <button class="tab-btn" onclick="switchTab('traj',this)">🎯 Trajectory &amp; Real Robot</button>
   </div>
+  <div class="scroll-hint" id="scrollHint">›</div>
 </div>
 
 <div class="content">
@@ -243,6 +245,22 @@
     document.querySelectorAll('.block:not(.visible)').forEach(el => io.observe(el));
   }
   triggerReveal();
+
+  (function(){
+    document.querySelectorAll('.tabs-wrapper').forEach(function(wrapper){
+      var tabs = wrapper.querySelector('.tabs');
+      var hint = wrapper.querySelector('.scroll-hint');
+      if(!tabs || !hint) return;
+      function update(){
+        var hasOverflow = tabs.scrollWidth > tabs.clientWidth + 4;
+        var atEnd = tabs.scrollLeft + tabs.clientWidth >= tabs.scrollWidth - 4;
+        hint.style.opacity = (hasOverflow && !atEnd) ? '1' : '0';
+      }
+      tabs.addEventListener('scroll', update, {passive:true});
+      window.addEventListener('resize', update);
+      update();
+    });
+  })();
 </script>
 
 </body>
